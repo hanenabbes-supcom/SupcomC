@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUP'COM — Projet de Programmation en Langage C (2ème Ingénieur)</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES INSTITUTIONNELLES SUP'COM & DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --red-primary: #c81d25;
+      --red-dark: #9e141b;
+      --red-soft: #fdf2f2;
+      --red-border: #f3c6c9;
+
+      --navy-primary: #0f2544;
+      --navy-dark: #09172c;
+      --navy-soft: #eef2f7;
+      --navy-border: #d0dbe8;
+
+      --bg-page: #f5f7fa;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #526071;
+      --border-subtle: #e2e8f0;
+
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+
+      --warning-bg: #fffbeb;
+      --warning-text: #92400e;
+      --warning-border: #fde68a;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+
+      --shadow-sm: 0 1px 3px rgba(9, 23, 44, 0.06), 0 1px 2px rgba(9, 23, 44, 0.04);
+      --shadow-md: 0 4px 12px rgba(9, 23, 44, 0.08);
+      --transition: 0.2s ease;
+    }
+
+    /* ==========================================================================
+       RESET & BASE TYPOGRAPHIE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--red-primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background-color: var(--navy-soft);
+      color: var(--navy-dark);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE INSTITUTIONNEL PUREMENT TYPOGRAPHIQUE (SANS LOGO)
+       ========================================================================== */
+    .site-header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 100%);
+      color: #ffffff;
+      border-bottom: 4px solid var(--red-primary);
+      padding: 2.25rem 1.25rem 2rem;
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .institution-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .institution-name {
+      font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .institution-subtitle {
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-navy {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .badge-red {
+      background-color: var(--red-primary);
+      color: #ffffff;
+    }
+
+    .project-title {
+      font-size: clamp(1.35rem, 2.8vw, 1.95rem);
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 0.5rem;
+      color: #ffffff;
+    }
+
+    .project-subtitle {
+      font-size: 1rem;
+      color: #dbe4f0;
+      max-width: 780px;
+    }
+
+    /* ==========================================================================
+       CONTENEUR PRINCIPAL & NAVIGATION PAR ONGLETS WAI-ARIA
+       ========================================================================== */
+    .main-container {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background-color: var(--bg-card);
+      padding: 0.5rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.75rem;
+    }
+
+    .tab-btn {
+      flex: 1 1 auto;
+      min-width: 140px;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: transparent;
+      color: var(--navy-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--navy-soft);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 3px solid var(--red-primary);
+      outline-offset: 2px;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--navy-primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       COMPOSANTS GÉNÉRIQUES (CARTES, SECTIONS, ALERTES)
+       ========================================================================== */
+    .section-block {
+      margin-bottom: 2rem;
+    }
+
+    .section-heading {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-bottom: 1rem;
+      padding-left: 0.75rem;
+      border-left: 4px solid var(--red-primary);
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .req-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--navy-primary);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .req-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--red-primary);
+      background-color: var(--red-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    .req-card h3 {
+      font-size: 1.05rem;
+      color: var(--navy-dark);
+    }
+
+    .req-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Cartes de thèmes interactives */
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+
+    .theme-card:hover {
+      border-color: var(--navy-primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .theme-card.selected {
+      border-color: var(--red-primary);
+      background-color: #fffdfd;
+      box-shadow: 0 4px 14px rgba(200, 29, 37, 0.12);
+    }
+
+    .theme-card h3 {
+      font-size: 1.05rem;
+      color: var(--navy-dark);
+      margin-bottom: 0.4rem;
+    }
+
+    .theme-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .theme-file {
+      font-size: 0.85rem;
+      color: var(--navy-primary);
+      font-weight: 600;
+    }
+
+    .btn-select-theme {
+      width: 100%;
+      padding: 0.6rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--navy-primary);
+      background-color: #ffffff;
+      color: var(--navy-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-select-theme:hover {
+      background-color: var(--navy-primary);
+      color: #ffffff;
+    }
+
+    .theme-card.selected .btn-select-theme {
+      background-color: var(--red-primary);
+      border-color: var(--red-primary);
+      color: #ffffff;
+    }
+
+    .preview-archive-box {
+      margin-top: 1.25rem;
+      padding: 1rem 1.25rem;
+      background-color: var(--navy-soft);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .note-box {
+      margin-top: 1rem;
+      padding: 0.9rem 1.15rem;
+      background-color: #ffffff;
+      border-left: 4px solid var(--navy-primary);
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       ONGLET 2 : FRISE CHRONOLOGIQUE VERTICALE
+       ========================================================================== */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 0.55rem;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 3px;
+      background-color: var(--navy-border);
+      border-radius: 2px;
+    }
+
+    .timeline-item {
+      position: relative;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -1.88rem;
+      top: 1.35rem;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--navy-primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 2px var(--navy-primary);
+    }
+
+    .timeline-item.is-deadline {
+      border-color: var(--red-border);
+      background-color: var(--red-soft);
+    }
+
+    .timeline-item.is-deadline::before {
+      background-color: var(--red-primary);
+      box-shadow: 0 0 0 2px var(--red-primary);
+    }
+
+    .timeline-date {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--navy-primary);
+      background-color: var(--navy-soft);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-item.is-deadline .timeline-date {
+      background-color: var(--red-primary);
+      color: #ffffff;
+    }
+
+    .timeline-item h3 {
+      font-size: 1.08rem;
+      color: var(--navy-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .timeline-item.is-deadline h3 {
+      color: var(--red-dark);
+    }
+
+    .timeline-item p {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       ONGLET 3 : BARÈME ET GRILLE D'ÉVALUATION
+       ========================================================================== */
+    .table-wrapper {
+      overflow-x: auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    .rubric-table th,
+    .rubric-table td {
+      padding: 1rem 1.15rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .rubric-table thead th {
+      background-color: var(--navy-primary);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .rubric-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .rubric-table tfoot td {
+      background-color: var(--navy-soft);
+      font-weight: 700;
+      color: var(--navy-dark);
+      border-bottom: none;
+    }
+
+    .weight-bar-track {
+      width: 100%;
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+
+    .weight-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy-primary), var(--red-primary));
+      border-radius: 999px;
+    }
+
+    .points-badge {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--red-primary);
+      background-color: var(--red-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .vigilance-box {
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-left: 4px solid #d97706;
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .vigilance-box h3 {
+      color: var(--warning-text);
+      font-size: 1.05rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .vigilance-list {
+      padding-left: 1.25rem;
+      color: #78350f;
+      font-size: 0.93rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    /* ==========================================================================
+       ONGLET 4 : COMPTE À REBOURS, DÉPÔT & CHECKLIST
+       ========================================================================== */
+    .countdown-card {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.75rem;
+    }
+
+    .countdown-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .countdown-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-open {
+      background-color: #10b981;
+      color: #ffffff;
+    }
+
+    .status-closed {
+      background-color: var(--red-primary);
+      color: #ffffff;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .time-box {
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 1rem 0.5rem;
+      text-align: center;
+    }
+
+    .time-value {
+      display: block;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-label {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+      margin-top: 0.3rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--red-primary);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .closed-message {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background-color: rgba(200, 29, 37, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: var(--radius-sm);
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+
+    /* Zone de dépôt Google Drive */
+    .deposit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+      margin: 1.1rem 0;
+    }
+
+    .btn-primary-red {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.4rem;
+      background-color: var(--red-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.96rem;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--transition), transform var(--transition);
+      box-shadow: 0 2px 8px rgba(200, 29, 37, 0.28);
+    }
+
+    .btn-primary-red:hover {
+      background-color: var(--red-dark);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary-navy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.2rem;
+      background-color: var(--navy-soft);
+      color: var(--navy-primary);
+      font-weight: 600;
+      font-size: 0.92rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--navy-border);
+      cursor: pointer;
+      transition: background-color var(--transition);
+    }
+
+    .btn-secondary-navy:hover {
+      background-color: #dce5f2;
+    }
+
+    .url-display {
+      padding: 0.75rem 1rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      word-break: break-all;
+      color: var(--navy-primary);
+    }
+
+    .copy-feedback {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--success-text);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .copy-feedback.visible {
+      opacity: 1;
+    }
+
+    .alert-warning-box {
+      padding: 1rem 1.25rem;
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-left: 4px solid #d97706;
+      border-radius: var(--radius-md);
+      color: var(--warning-text);
+      font-weight: 600;
+    }
+
+    /* Checklist interactive */
+    .checklist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .checklist-counter {
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background-color: var(--navy-soft);
+      color: var(--navy-primary);
+    }
+
+    .checklist-counter.complete {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .checklist-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .checklist-item label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .checklist-item label:hover {
+      background-color: #f8fafc;
+      border-color: var(--navy-border);
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 0.15rem;
+      accent-color: var(--red-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-item.checked label {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .deliverables-list {
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      color: var(--text-main);
+      font-size: 0.94rem;
+    }
+
+    /* ==========================================================================
+       PIED DE PAGE SOBRE
+       ========================================================================== */
+    .site-footer {
+      background-color: var(--navy-dark);
+      color: #cbd5e1;
+      text-align: center;
+      padding: 1.35rem 1rem;
+      font-size: 0.88rem;
+      border-top: 3px solid var(--red-primary);
+      margin-top: auto;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE MOBILE & TABLETTE
+       ========================================================================== */
+    @media (max-width: 860px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .site-header {
+        padding: 1.75rem 1rem 1.5rem;
+      }
+      .tabs-nav {
+        flex-direction: column;
+      }
+      .tab-btn {
+        width: 100%;
+      }
+      .countdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .card {
+        padding: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE INSTITUTIONNEL PUREMENT TYPOGRAPHIQUE (SANS LOGO) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="institution-block">
+        <div id="hdr-institution" class="institution-name"></div>
+        <div id="hdr-subtitle" class="institution-subtitle"></div>
+      </div>
+
+      <div class="badges-row">
+        <span id="badge-level" class="badge badge-navy"></span>
+        <span id="badge-course" class="badge badge-navy"></span>
+        <span id="badge-year" class="badge badge-red"></span>
+      </div>
+
+      <h1 id="hdr-title" class="project-title"></h1>
+      <p id="hdr-project-subtitle" class="project-subtitle"></p>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="main-container">
+
+    <!-- NAVIGATION PAR ONGLETS WAI-ARIA -->
+    <div class="tabs-nav" role="tablist" aria-label="Sections du cadrage du projet">
+      <button id="tab-presentation" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-presentation" tabindex="0">
+        Présentation
+      </button>
+      <button id="tab-echeances" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-echeances" tabindex="-1">
+        Échéances
+      </button>
+      <button id="tab-bareme" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bareme" tabindex="-1">
+        Barème et Grille
+      </button>
+      <button id="tab-depot" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-depot" tabindex="-1">
+        Dépôt et Compte à rebours
+      </button>
+    </div>
+
+    <!-- ====================================================================
+         ONGLET 1 : PRÉSENTATION
+         ==================================================================== -->
+    <section id="panel-presentation" class="tab-panel active" role="tabpanel" aria-labelledby="tab-presentation" tabindex="0">
+      <div class="section-block">
+        <h2 class="section-heading">Contexte et objectifs pédagogiques</h2>
+        <div class="card">
+          <p id="context-text"></p>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-heading">Exigences techniques obligatoires</h2>
+        <div id="requirements-grid" class="grid-2"></div>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-heading">Exemples de thèmes au choix</h2>
+        <div id="themes-grid" class="grid-3"></div>
+
+        <div class="preview-archive-box" aria-live="polite">
+          <div>
+            <strong>Prévisualisation du nom d'archive :</strong>
+            <span id="theme-preview-label" style="color: var(--text-muted); font-size: 0.9rem; margin-left: 0.35rem;"></span>
+          </div>
+          <code id="theme-preview-filename"></code>
+        </div>
+
+        <div id="themes-note" class="note-box"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ONGLET 2 : ÉCHÉANCES
+         ==================================================================== -->
+    <section id="panel-echeances" class="tab-panel" role="tabpanel" aria-labelledby="tab-echeances" tabindex="0">
+      <div class="section-block">
+        <h2 class="section-heading">Calendrier et jalons du projet</h2>
+        <div id="timeline-container" class="timeline"></div>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-heading">Conseils d'organisation et politique de retard</h2>
+        <div class="card">
+          <p id="late-policy-text" style="margin-bottom: 0.75rem;"></p>
+          <ul id="organization-tips" class="deliverables-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ONGLET 3 : BARÈME ET GRILLE
+         ==================================================================== -->
+    <section id="panel-bareme" class="tab-panel" role="tabpanel" aria-labelledby="tab-bareme" tabindex="0">
+      <div class="section-block">
+        <h2 class="section-heading">Grille d'évaluation détaillée</h2>
+        <div class="table-wrapper">
+          <table class="rubric-table">
+            <thead>
+              <tr>
+                <th scope="col">Critère d'évaluation</th>
+                <th scope="col">Attendus principaux</th>
+                <th scope="col" style="width: 170px;">Pondération</th>
+                <th scope="col" style="width: 110px;">Barème</th>
+              </tr>
+            </thead>
+            <tbody id="rubric-body"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Total général</td>
+                <td>100 %</td>
+                <td id="rubric-total"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="vigilance-box">
+          <h3>Points de vigilance et motifs de pénalité</h3>
+          <ul id="vigilance-list" class="vigilance-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ONGLET 4 : DÉPÔT ET COMPTE À REBOURS
+         ==================================================================== -->
+    <section id="panel-depot" class="tab-panel" role="tabpanel" aria-labelledby="tab-depot" tabindex="0">
+
+      <!-- Compte à rebours -->
+      <div class="countdown-card" aria-live="polite">
+        <div class="countdown-header">
+          <div>
+            <div class="countdown-title">Compte à rebours avant clôture du dépôt</div>
+            <div id="deadline-display-text" style="font-size: 0.9rem; color: #dbe4f0; margin-top: 0.2rem;"></div>
+          </div>
+          <span id="countdown-status" class="status-pill status-open">Dépôt ouvert</span>
+        </div>
+
+        <div class="countdown-grid">
+          <div class="time-box">
+            <span id="cd-days" class="time-value">00</span>
+            <span class="time-label">Jours</span>
+          </div>
+          <div class="time-box">
+            <span id="cd-hours" class="time-value">00</span>
+            <span class="time-label">Heures</span>
+          </div>
+          <div class="time-box">
+            <span id="cd-minutes" class="time-value">00</span>
+            <span class="time-label">Minutes</span>
+          </div>
+          <div class="time-box">
+            <span id="cd-seconds" class="time-value">00</span>
+            <span class="time-label">Secondes</span>
+          </div>
+        </div>
+
+        <div class="progress-meta">
+          <span id="progress-start-label">Début : 29 déc. 2026</span>
+          <span id="progress-percent-label">0 % écoulé</span>
+          <span id="progress-end-label">Limite : 14 janv. 2027 (23h59)</span>
+        </div>
+        <div class="progress-track">
+          <div id="countdown-progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div id="closed-banner" class="closed-message" style="display: none;">
+          Clôturé — La date limite de dépôt est dépassée. La période de soumission est terminée.
+        </div>
+      </div>
+
+      <!-- Section Dépôt Google Drive -->
+      <div class="section-block">
+        <h2 class="section-heading">Lien de dépôt officiel (Google Drive)</h2>
+        <div id="deposit-card" class="card"></div>
+      </div>
+
+      <!-- Règles de nommage et livrables -->
+      <div class="grid-2 section-block">
+        <div class="card">
+          <h3 style="color: var(--navy-dark); margin-bottom: 0.75rem;">Convention de nommage</h3>
+          <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+            Votre projet doit être compressé dans une archive <code>.zip</code> respectant strictement le format suivant :
+          </p>
+          <div style="margin-bottom: 0.75rem;">
+            <code id="naming-rule-code" style="font-size: 0.95rem; padding: 0.45rem 0.7rem; display: inline-block;"></code>
+          </div>
+          <p id="naming-rule-example" style="font-size: 0.88rem; color: var(--text-muted);"></p>
+        </div>
+
+        <div class="card">
+          <h3 style="color: var(--navy-dark); margin-bottom: 0.75rem;">Fichiers requis dans l'archive</h3>
+          <ul id="deliverables-list" class="deliverables-list"></ul>
+        </div>
+      </div>
+
+      <!-- Checklist interactive de pré-soumission -->
+      <div class="section-block">
+        <div class="card">
+          <div class="checklist-header">
+            <h2 class="section-heading" style="margin-bottom: 0;">Checklist de pré-soumission</h2>
+            <span id="checklist-counter" class="checklist-counter">0 / 0 vérifiés</span>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Cochez chaque point avant de téléverser votre archive sur le dossier Google Drive.
+          </p>
+          <ul id="checklist-container" class="checklist-items"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIED DE PAGE SOBRE -->
+  <footer class="site-footer">
+    <div id="footer-text"></div>
+  </footer>
+
+  <!-- ========================================================================
+       LOGIQUE JAVASCRIPT & CONFIGURATION CENTRALISÉE
+       ======================================================================== -->
+  <script>
+    /**
+     * Configuration centralisée de la page projet SUP'COM.
+     * Toute la page est peuplée dynamiquement depuis cet objet.
+     */
+    const CONFIG = {
+      institution: "SUP'COM",
+      institutionSubtitle: "École Supérieure des Communications de Tunis",
+      level: "2ème Année Ingénieur",
+      course: "Programmation en Langage C",
+      academicYear: "2026–2027",
+      title: "Projet de Programmation en Langage C — Application Console Interactive",
+      subtitle: "Développement d'une application console en C avec menu interactif, gestion par pointeurs et persistance au format .xls",
+      startDate: "2026-12-29T08:00:00+01:00",
+      deadline: "2027-01-14T23:59:59+01:00",
+      deadlineLabel: "Avant le 15 janvier 2027 — au plus tard le 14 janvier 2027 à 23h59",
+      depositUrl: "https://drive.google.com/drive/folders/15zBnQXT0Kz81pQO8qkUNuY6YlekZfT3Y?usp=drive_link",
+
+      context:
+        "Dans le cadre du module de Programmation en Langage C en 2ème année du cycle Ingénieur à SUP'COM, ce projet vise à consolider votre maîtrise de la programmation structurée, de la gestion dynamique de la mémoire par pointeurs et de la persistance des données sur disque. Vous devrez concevoir et implémenter une application console complète, ergonomique et robuste, capable de sauvegarder et relire ses données au format tableur (.xls).",
+
+      requirements: [
+        {
+          tag: "Interface Console",
+          title: "Application console avec menu interactif",
+          description:
+            "Boucle principale de navigation claire, sous-menus cohérents, validation rigoureuse des saisies utilisateur (gestion des erreurs de frappe) et affichage structuré des tableaux de données."
+        },
+        {
+          tag: "Mémoire & Pointeurs",
+          title: "Utilisation obligatoire des pointeurs",
+          description:
+            "Manipulation de pointeurs sur structures, passage par adresse aux fonctions, allocation dynamique (malloc, calloc, realloc) et libération systématique de la mémoire (free) sans fuite."
+        },
+        {
+          tag: "Persistance",
+          title: "Manipulation de fichiers au format .xls",
+          description:
+            "Lecture, écriture, mise à jour et persistance complète des enregistrements dans des fichiers au format .xls directement ouvrables et exploitables sous Microsoft Excel ou LibreOffice Calc."
+        },
+        {
+          tag: "Architecture",
+          title: "Structuration modulaire & qualité du code",
+          description:
+            "Découpage propre en fichiers d'en-tête (.h) et fichiers sources (.c), code lisible et commenté, et compilation propre sans avertissements (gcc -Wall -Wextra)."
+        }
+      ],
+
+      themes: [
+        {
+          id: "Bibliotheque",
+          title: "Gestion d'une bibliothèque",
+          description:
+            "Gestion du catalogue de livres, inscription des adhérents, suivi des emprunts et retours, recherche multi-critères (titre, auteur, disponibilité) et statistiques.",
+          xlsFile: "bibliotheque.xls"
+        },
+        {
+          id: "Cinema",
+          title: "Gestion de billets de cinéma",
+          description:
+            "Gestion des films à l'affiche, programmation des séances, suivi des places disponibles par salle, réservation et annulation de billets, et calcul des recettes.",
+          xlsFile: "cinema_billets.xls"
+        },
+        {
+          id: "Pharmacie",
+          title: "Gestion d'une pharmacie",
+          description:
+            "Inventaire des médicaments, gestion des stocks et des dates d'expiration, alertes de rupture ou de péremption proche, et enregistrement des ventes et ordonnances.",
+          xlsFile: "pharmacie.xls"
+        }
+      ],
+
+      themesNote:
+        "Note : Les étudiants choisissent librement l'un des trois thèmes proposés ci-dessus, ou peuvent proposer un thème de complexité équivalente après validation préalable par l'enseignant.",
+
+      milestones: [
+        {
+          date: "29 décembre 2026",
+          title: "Lancement du projet et choix du thème",
+          description:
+            "Sélection du sujet, définition des structures de données C, conception du schéma des colonnes du fichier .xls et rédaction d'un cahier des charges minimal.",
+          isDeadline: false
+        },
+        {
+          date: "4 janvier 2027",
+          title: "Maquette du menu console et gestion mémoire",
+          description:
+            "Prototype fonctionnel du menu interactif, implémentation des structures et validation de l'allocation dynamique par pointeurs (ajout, affichage, libération).",
+          isDeadline: false
+        },
+        {
+          date: "10 janvier 2027",
+          title: "Implémentation complète et persistance .xls",
+          description:
+            "Finalisation de toutes les opérations CRUD, tests complets de lecture/écriture du fichier .xls sous Excel/Calc et vérification de l'absence de fuites mémoire.",
+          isDeadline: false
+        },
+        {
+          date: "Avant le 15 janvier 2027 (Limite : 14 janvier 2027 à 23h59)",
+          title: "Dépôt final sur le dossier Google Drive dédié",
+          description:
+            "Remise de l'archive .zip complète respectant la convention de nommage sur le lien officiel Google Drive avant l'heure limite.",
+          isDeadline: true
+        }
+      ],
+
+      latePolicy:
+        "Tout travail doit impérativement être déposé avant le 15 janvier 2027 (au plus tard le 14 janvier 2027 à 23h59). Aucun dépôt tardif ne sera accepté après la clôture, sauf justificatif officiel validé par l'administration.",
+
+      organizationTips: [
+        "Testez régulièrement la compilation avec les options strictes (-Wall -Wextra) dès le premier jour.",
+        "Vérifiez l'ouverture de votre fichier .xls généré dans un tableur réel pour éviter les problèmes d'encodage ou de séparateurs.",
+        "Effectuez un dépôt de vérification au moins quelques heures avant l'échéance finale pour éviter tout imprévu technique."
+      ],
+
+      rubric: [
+        {
+          criterion: "Utilisation des pointeurs & gestion mémoire dynamique",
+          details: "Pointeurs sur structures, passage par adresse, malloc/calloc/realloc, libération propre avec free.",
+          points: 6
+        },
+        {
+          criterion: "Manipulation et persistance des fichiers .xls",
+          details: "Lecture au démarrage, écriture/mise à jour fiable, format .xls lisible dans un tableur, gestion des erreurs d'ouverture.",
+          points: 5
+        },
+        {
+          criterion: "Menu interactif console & fonctionnalités CRUD",
+          details: "Ergonomie du menu, ajout/modification/suppression/recherche complets, contrôle des saisies utilisateur.",
+          points: 4
+        },
+        {
+          criterion: "Architecture modulaire, lisibilité & compilation propre",
+          details: "Séparation cohérente en fichiers .h/.c, nommage clair, commentaires pertinents, zéro warning à la compilation.",
+          points: 3
+        },
+        {
+          criterion: "Documentation (README/rapport) & respect des consignes",
+          details: "Instructions de compilation et d'exécution, exemple de fichier .xls fourni, respect du nommage de l'archive.",
+          points: 2
+        }
+      ],
+
+      vigilancePoints: [
+        "Fuites mémoire ou déréférencement de pointeurs NULL entraînant un crash (Segmentation Fault).",
+        "Fichier .xls corrompu, vide ou non exploitable lors de l'ouverture dans un tableur.",
+        "Code qui ne compile pas sur un compilateur C standard (GCC/MinGW).",
+        "Archive mal nommée ou incomplète (fichiers .h manquants ou absence de README)."
+      ],
+
+      namingRule: "SUPCOM_2ING_C_Nom_Prenom_Theme.zip",
+
+      deliverables: [
+        "Tous les fichiers sources (.c) et d'en-tête (.h) du projet",
+        "Un Makefile ou un fichier texte indiquant la commande exacte de compilation",
+        "Un fichier .xls d'exemple pré-rempli permettant de tester immédiatement l'application",
+        "Un fichier README.md ou un court rapport PDF expliquant l'architecture et l'utilisation"
+      ],
+
+      checklist: [
+        "Le programme compile sans erreur ni warning avec gcc -Wall -Wextra.",
+        "Les pointeurs et l'allocation dynamique (malloc/realloc/free) sont utilisés et libérés proprement.",
+        "Le menu interactif console gère correctement les saisies invalides sans boucle infinie.",
+        "La sauvegarde et le chargement du fichier .xls fonctionnent et le fichier s'ouvre dans Excel.",
+        "L'archive .zip contient les fichiers .c, .h, le fichier .xls d'exemple et le README/rapport.",
+        "Le nom de l'archive respecte exactement le format SUPCOM_2ING_C_Nom_Prenom_Theme.zip."
+      ],
+
+      footerText: "SUP'COM — École Supérieure des Communications de Tunis • Projet Programmation C (2ème Ingénieur)"
+    };
+
+    /* ========================================================================
+       ÉTAT DE L'APPLICATION
+       ======================================================================== */
+    let selectedThemeId = CONFIG.themes[0].id;
+
+    /* ========================================================================
+       PEUPLEMENT DYNAMIQUE DE LA PAGE DEPUIS CONFIG
+       ======================================================================== */
+    function renderHeaderAndFooter() {
+      document.getElementById("hdr-institution").textContent = CONFIG.institution;
+      document.getElementById("hdr-subtitle").textContent = CONFIG.institutionSubtitle;
+      document.getElementById("badge-level").textContent = CONFIG.level;
+      document.getElementById("badge-course").textContent = CONFIG.course;
+      document.getElementById("badge-year").textContent = CONFIG.academicYear;
+      document.getElementById("hdr-title").textContent = CONFIG.title;
+      document.getElementById("hdr-project-subtitle").textContent = CONFIG.subtitle;
+      document.getElementById("footer-text").textContent = CONFIG.footerText;
+    }
+
+    function renderPresentation() {
+      document.getElementById("context-text").textContent = CONFIG.context;
+
+      const reqGrid = document.getElementById("requirements-grid");
+      reqGrid.innerHTML = "";
+      CONFIG.requirements.forEach((req) => {
+        const card = document.createElement("article");
+        card.className = "req-card";
+        card.innerHTML = `
+          <span class="req-tag">${req.tag}</span>
+          <h3>${req.title}</h3>
+          <p>${req.description}</p>
+        `;
+        reqGrid.appendChild(card);
+      });
+
+      renderThemes();
+      document.getElementById("themes-note").textContent = CONFIG.themesNote;
+    }
+
+    function renderThemes() {
+      const themesGrid = document.getElementById("themes-grid");
+      themesGrid.innerHTML = "";
+
+      CONFIG.themes.forEach((theme) => {
+        const isSelected = theme.id === selectedThemeId;
+        const card = document.createElement("article");
+        card.className = `theme-card${isSelected ? " selected" : ""}`;
+        card.innerHTML = `
+          <div>
+            <h3>${theme.title}</h3>
+            <p>${theme.description}</p>
+            <div class="theme-file">Fichier attendu : <code>${theme.xlsFile}</code></div>
+          </div>
+          <button type="button" class="btn-select-theme" data-theme-id="${theme.id}" aria-pressed="${isSelected}">
+            ${isSelected ? "Thème sélectionné" : "Sélectionner ce thème"}
+          </button>
+        `;
+        themesGrid.appendChild(card);
+      });
+
+      themesGrid.querySelectorAll(".btn-select-theme").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedThemeId = btn.getAttribute("data-theme-id");
+          renderThemes();
+          updateArchivePreview();
+        });
+      });
+
+      updateArchivePreview();
+    }
+
+    function updateArchivePreview() {
+      const themeObj = CONFIG.themes.find((t) => t.id === selectedThemeId) || CONFIG.themes[0];
+      const previewName = `SUPCOM_2ING_C_Nom_Prenom_${themeObj.id}.zip`;
+      document.getElementById("theme-preview-label").textContent = `(${themeObj.title})`;
+      document.getElementById("theme-preview-filename").textContent = previewName;
+
+      const exampleEl = document.getElementById("naming-rule-example");
+      if (exampleEl) {
+        exampleEl.innerHTML = `Exemple pour le thème sélectionné : <code>${previewName}</code>`;
+      }
+    }
+
+    function renderMilestones() {
+      const container = document.getElementById("timeline-container");
+      container.innerHTML = "";
+
+      CONFIG.milestones.forEach((m) => {
+        const item = document.createElement("article");
+        item.className = `timeline-item${m.isDeadline ? " is-deadline" : ""}`;
+        item.innerHTML = `
+          <span class="timeline-date">${m.date}</span>
+          <h3>${m.title}</h3>
+          <p>${m.description}</p>
+        `;
+        container.appendChild(item);
+      });
+
+      document.getElementById("late-policy-text").textContent = CONFIG.latePolicy;
+
+      const tipsList = document.getElementById("organization-tips");
+      tipsList.innerHTML = "";
+      CONFIG.organizationTips.forEach((tip) => {
+        const li = document.createElement("li");
+        li.textContent = tip;
+        tipsList.appendChild(li);
+      });
+    }
+
+    function renderRubric() {
+      const tbody = document.getElementById("rubric-body");
+      tbody.innerHTML = "";
+
+      const totalPoints = CONFIG.rubric.reduce((sum, item) => sum + item.points, 0);
+
+      CONFIG.rubric.forEach((item) => {
+        const percent = totalPoints > 0 ? Math.round((item.points / totalPoints) * 100) : 0;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${item.criterion}</strong></td>
+          <td style="color: var(--text-muted); font-size: 0.92rem;">${item.details}</td>
+          <td>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--navy-primary);">${percent} %</div>
+            <div class="weight-bar-track" aria-hidden="true">
+              <div class="weight-bar-fill" style="width: ${percent}%;"></div>
+            </div>
+          </td>
+          <td><span class="points-badge">${item.points} pts</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("rubric-total").textContent = `${totalPoints} / ${totalPoints} pts`;
+
+      const vigList = document.getElementById("vigilance-list");
+      vigList.innerHTML = "";
+      CONFIG.vigilancePoints.forEach((point) => {
+        const li = document.createElement("li");
+        li.textContent = point;
+        vigList.appendChild(li);
+      });
+    }
+
+    function renderDepositSection() {
+      document.getElementById("deadline-display-text").textContent = CONFIG.deadlineLabel;
+      document.getElementById("naming-rule-code").textContent = CONFIG.namingRule;
+      updateArchivePreview();
+
+      // Livrables
+      const delivList = document.getElementById("deliverables-list");
+      delivList.innerHTML = "";
+      CONFIG.deliverables.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        delivList.appendChild(li);
+      });
+
+      // Zone Google Drive (gestion du cas limite lien vide ou espaces)
+      const depositCard = document.getElementById("deposit-card");
+      const trimmedUrl = (CONFIG.depositUrl || "").trim();
+
+      if (!trimmedUrl) {
+        depositCard.innerHTML = `
+          <div class="alert-warning-box" role="alert">
+            Attention : le lien de dépôt n'est pas encore configuré. Veuillez contacter votre enseignant ou consulter l'espace pédagogique pour obtenir l'URL officielle de soumission.
+          </div>
+        `;
+      } else {
+        depositCard.innerHTML = `
+          <p style="font-size: 0.94rem; color: var(--text-muted);">
+            Déposez votre archive <code>.zip</code> directement dans le dossier Google Drive officiel du module avant la date limite :
+          </p>
+          <div class="deposit-actions">
+            <a href="${trimmedUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary-red">
+              Déposer mon projet sur Google Drive
+            </a>
+            <button type="button" id="btn-copy-link" class="btn-secondary-navy">
+              Copier le lien
+            </button>
+            <span id="copy-feedback" class="copy-feedback" role="status" aria-live="polite">Lien copié</span>
+          </div>
+          <div class="url-display" aria-label="Lien complet de dépôt">${trimmedUrl}</div>
+        `;
+
+        const copyBtn = document.getElementById("btn-copy-link");
+        const feedback = document.getElementById("copy-feedback");
+
+        copyBtn.addEventListener("click", () => {
+          copyToClipboard(trimmedUrl, () => {
+            feedback.classList.add("visible");
+            setTimeout(() => feedback.classList.remove("visible"), 2500);
+          });
+        });
+      }
+
+      // Checklist interactive
+      renderChecklist();
+    }
+
+    function copyToClipboard(text, onSuccess) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+      } else {
+        fallbackCopy(text, onSuccess);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        onSuccess();
+      } catch (err) {
+        // Échec silencieux sans alert()
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById("checklist-container");
+      const counterEl = document.getElementById("checklist-counter");
+      container.innerHTML = "";
+
+      const total = CONFIG.checklist.length;
+
+      function updateCounter() {
+        const checkedCount = container.querySelectorAll('input[type="checkbox"]:checked').length;
+        counterEl.textContent = `${checkedCount} / ${total} vérifiés`;
+        counterEl.classList.toggle("complete", checkedCount === total && total > 0);
+      }
+
+      CONFIG.checklist.forEach((text, index) => {
+        const li = document.createElement("li");
+        li.className = "checklist-item";
+        const id = `chk-item-${index}`;
+        li.innerHTML = `
+          <label for="${id}">
+            <input type="checkbox" id="${id}">
+            <span>${text}</span>
+          </label>
+        `;
+        const checkbox = li.querySelector("input");
+        checkbox.addEventListener("change", () => {
+          li.classList.toggle("checked", checkbox.checked);
+          updateCounter();
+        });
+        container.appendChild(li);
+      });
+
+      updateCounter();
+    }
+
+    /* ========================================================================
+       COMPTE À REBOURS EN TEMPS RÉEL & BARRE DE PROGRESSION
+       ======================================================================== */
+    function startCountdown() {
+      const startMs = new Date(CONFIG.startDate).getTime();
+      const deadlineMs = new Date(CONFIG.deadline).getTime();
+
+      const daysEl = document.getElementById("cd-days");
+      const hoursEl = document.getElementById("cd-hours");
+      const minsEl = document.getElementById("cd-minutes");
+      const secsEl = document.getElementById("cd-seconds");
+      const statusEl = document.getElementById("countdown-status");
+      const closedBanner = document.getElementById("closed-banner");
+      const progressFill = document.getElementById("countdown-progress-fill");
+      const progressPctLabel = document.getElementById("progress-percent-label");
+
+      function pad(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function tick() {
+        const nowMs = Date.now();
+        const remaining = deadlineMs - nowMs;
+
+        // Calcul de la progression temporelle entre startDate et deadline
+        const totalDuration = Math.max(1, deadlineMs - startMs);
+        const elapsed = Math.min(Math.max(0, nowMs - startMs), totalDuration);
+        const pct = Math.round((elapsed / totalDuration) * 100);
+        progressFill.style.width = `${pct}%`;
+        progressPctLabel.textContent = `${pct} % écoulé`;
+
+        if (remaining <= 0) {
+          daysEl.textContent = "00";
+          hoursEl.textContent = "00";
+          minsEl.textContent = "00";
+          secsEl.textContent = "00";
+          statusEl.textContent = "Clôturé";
+          statusEl.className = "status-pill status-closed";
+          closedBanner.style.display = "block";
+          return false;
+        }
+
+        const totalSeconds = Math.floor(remaining / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        daysEl.textContent = pad(days);
+        hoursEl.textContent = pad(hours);
+        minsEl.textContent = pad(minutes);
+        secsEl.textContent = pad(seconds);
+
+        statusEl.textContent = "Dépôt ouvert";
+        statusEl.className = "status-pill status-open";
+        closedBanner.style.display = "none";
+        return true;
+      }
+
+      if (tick()) {
+        const timer = setInterval(() => {
+          if (!tick()) {
+            clearInterval(timer);
+          }
+        }, 1000);
+      }
+    }
+
+    /* ========================================================================
+       GESTION DES ONGLETS ACCESSIBLES (WAI-ARIA + CLAVIER)
+       ======================================================================== */
+    function initTabs() {
+      const tabList = document.querySelector('[role="tablist"]');
+      const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+
+      function activateTab(tab, focusTab = false) {
+        tabs.forEach((t) => {
+          const isTarget = t === tab;
+          t.setAttribute("aria-selected", String(isTarget));
+          t.setAttribute("tabindex", isTarget ? "0" : "-1");
+          const panel = document.getElementById(t.getAttribute("aria-controls"));
+          if (panel) {
+            panel.classList.toggle("active", isTarget);
+          }
+        });
+        if (focusTab) {
+          tab.focus();
+        }
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => activateTab(tab, false));
+
+        tab.addEventListener("keydown", (e) => {
+          let newIndex = null;
+          if (e.key === "ArrowRight") {
+            newIndex = (index + 1) % tabs.length;
+          } else if (e.key === "ArrowLeft") {
+            newIndex = (index - 1 + tabs.length) % tabs.length;
+          } else if (e.key === "Home") {
+            newIndex = 0;
+          } else if (e.key === "End") {
+            newIndex = tabs.length - 1;
+          }
+
+          if (newIndex !== null) {
+            e.preventDefault();
+            activateTab(tabs[newIndex], true);
+          }
+        });
+      });
+    }
+
+    /* ========================================================================
+       INITIALISATION AU CHARGEMENT
+       ======================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      renderHeaderAndFooter();
+      renderPresentation();
+      renderMilestones();
+      renderRubric();
+      renderDepositSection();
+      initTabs();
+      startCountdown();
+    });
+  </script>
+</body>
+</html>
